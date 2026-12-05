@@ -3,16 +3,6 @@ kind: Namespace
 metadata:
   name: demo
 ---
-apiVersion: v1
-kind: Secret
-metadata:
-  name: db-secret
-  namespace: demo
-stringData:
-  DB_USER: demo
-  DB_PASSWORD: svatsvet2
-  DB_NAME: demo
----
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
