@@ -1,21 +1,45 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><title>K8s demo</title></head>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>K8s demo v2</title>
+</head>
 <body>
-  <h2>K8s demo</h2>
+  <h2>K8s demo v2</h2>
   <p id="info"></p>
-  <input id="t" placeholder="заметка"><button onclick="add()">Добавить</button>
+  <input id="t" placeholder="заметка">
+  <button onclick="add()">Добавить</button>
   <ul id="list"></ul>
 <script>
+function esc(s) {
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
 async function load() {
   const i = await (await fetch('/api/info')).json();
   document.getElementById('info').textContent = `pod: ${i.pod}, version: ${i.version}`;
   const n = await (await fetch('/api/notes')).json();
-  document.getElementById('list').innerHTML = n.map(x => `<li>${x.text}</li>`).join('');
+  document.getElementById('list').innerHTML =
+    n.map(x => `<li>${esc(x.text)} <button onclick="del(${x.id})">×</button></li>`).join('');
 }
+
 async function add() {
-  await fetch('/api/notes', {method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({text: document.getElementById('t').value})});
+  const t = document.getElementById('t');
+  await fetch('/api/notes', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({text: t.value})
+  });
+  t.value = '';
   load();
 }
+
+async function del(id) {
+  await fetch('/api/notes/' + id, {method: 'DELETE'});
+  load();
+}
+
 load();
-</script></body></html>
+</script>
+</body>
+</html>
