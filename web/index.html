@@ -1,0 +1,21 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>K8s demo</title></head>
+<body>
+  <h2>K8s demo</h2>
+  <p id="info"></p>
+  <input id="t" placeholder="заметка"><button onclick="add()">Добавить</button>
+  <ul id="list"></ul>
+<script>
+async function load() {
+  const i = await (await fetch('/api/info')).json();
+  document.getElementById('info').textContent = `pod: ${i.pod}, version: ${i.version}`;
+  const n = await (await fetch('/api/notes')).json();
+  document.getElementById('list').innerHTML = n.map(x => `<li>${x.text}</li>`).join('');
+}
+async function add() {
+  await fetch('/api/notes', {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({text: document.getElementById('t').value})});
+  load();
+}
+load();
+</script></body></html>
