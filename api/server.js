@@ -45,6 +45,7 @@ app.get('/api/notes', async (_, res) => {
   const r = await pool.query('SELECT * FROM notes ORDER BY id DESC LIMIT 20');
   res.json(r.rows);
 });
+
 app.post('/api/notes', async (req, res) => {
   const text = (req.body.text || '').trim();
   if (!text) return res.status(400).json({ error: 'text required' });
@@ -55,4 +56,9 @@ app.post('/api/notes', async (req, res) => {
 app.delete('/api/notes/:id', async (req, res) => {
   await pool.query('DELETE FROM notes WHERE id = $1', [req.params.id]);
   res.status(204).end();
+});
+
+initDb().then(() => {
+  const server = app.listen(3000, () => console.log('api on :3000'));
+  process.on('SIGTERM', () => server.close(() => pool.end(() => process.exit(0))));
 });
