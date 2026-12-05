@@ -34,5 +34,3 @@ pipeline {
     }
   }
 }
-EOF
-wc -c Jenkinsfile
