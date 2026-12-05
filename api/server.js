@@ -47,8 +47,13 @@ app.get('/api/notes', async (_, res) => {
 });
 
 app.post('/api/notes', async (req, res) => {
-  const r = await pool.query('INSERT INTO notes(text) VALUES($1) RETURNING *', [req.body.text]);
+  const text = (req.body.text || '').trim();
+  if (!text) return res.status(400).json({ error: 'text required' });
+  const r = await pool.query('INSERT INTO notes(text) VALUES($1) RETURNING *', [text]);
   res.status(201).json(r.rows[0]);
 });
 
-initDb().then(() => app.listen(3000, () => console.log('api on :3000')));
+app.delete('/api/notes/:id', async (req, res) => {
+  await pool.query('DELETE FROM notes WHERE id = $1', [req.params.id]);
+  res.status(204).end();
+});
