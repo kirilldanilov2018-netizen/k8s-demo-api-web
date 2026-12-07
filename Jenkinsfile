@@ -27,15 +27,15 @@ pipeline {
           ssh -o StrictHostKeyChecking=accept-new $VPS \
             "kubectl set image deploy/api api=$REGISTRY/demo-api:$TAG -n demo && \
              kubectl set image deploy/web web=$REGISTRY/demo-web:$TAG -n demo && \
-             kubectl rollout status deploy/api -n demo --timeout=180s && \
-             kubectl rollout status deploy/web -n demo --timeout=180s"
+             kubectl rollout status deploy/api -n demo --timeout=300s && \
+             kubectl rollout status deploy/web -n demo --timeout=300s"
         '''
       }
     }
-    post {
-      failure {
-        sh 'ssh -o StrictHostKeyChecking=accept-new $VPS "kubectl rollout undo deploy/api -n demo; kubectl rollout undo deploy/web -n demo" || true'
-    }
   }
+  post {
+    failure {
+      sh 'ssh -o StrictHostKeyChecking=accept-new $VPS "kubectl rollout undo deploy/api -n demo; kubectl rollout undo deploy/web -n demo" || true'
+    }
   }
 }
