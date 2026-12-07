@@ -32,5 +32,10 @@ pipeline {
         '''
       }
     }
+    post {
+      failure {
+        sh 'ssh -o StrictHostKeyChecking=accept-new $VPS "kubectl rollout undo deploy/api -n demo; kubectl rollout undo deploy/web -n demo" || true'
+    }
+  }
   }
 }
