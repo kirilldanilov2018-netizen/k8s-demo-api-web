@@ -46,7 +46,7 @@ spec:
             periodSeconds: 10
           readinessProbe:
             httpGet:
-              path: /readyz
+              path: /nope
               port: 3000
             periodSeconds: 5
           resources:
