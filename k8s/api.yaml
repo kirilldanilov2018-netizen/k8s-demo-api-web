@@ -22,7 +22,7 @@ spec:
             - name: DB_HOST
               value: postgres
             - name: APP_VERSION
-              value: "1"
+              value: "2"
             - name: DB_USER
               valueFrom:
                 secretKeyRef:
