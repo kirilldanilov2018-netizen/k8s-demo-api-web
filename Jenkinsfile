@@ -21,14 +21,14 @@ pipeline {
         }
       }
     }
-    stage('Deploy') {
+        stage('Deploy') {
       steps {
         sh '''
-          ssh -o StrictHostKeyChecking=accept-new $VPS \
-            "kubectl set image deploy/api api=$REGISTRY/demo-api:$TAG -n demo && \
-             kubectl set image deploy/web web=$REGISTRY/demo-web:$TAG -n demo && \
-             kubectl rollout status deploy/api -n demo --timeout=300s && \
-             kubectl rollout status deploy/web -n demo --timeout=300s"
+          cd k8s
+          kustomize edit set image rew6ks/demo-api=rew6ks/demo-api:$TAG rew6ks/demo-web=rew6ks/demo-web:$TAG
+          cd ..
+          kustomize build k8s | ssh -o StrictHostKeyChecking=accept-new $VPS "kubectl apply -f -"
+          ssh $VPS "kubectl rollout status deploy/api -n demo --timeout=300s && kubectl rollout status deploy/web -n demo --timeout=300s"
         '''
       }
     }
