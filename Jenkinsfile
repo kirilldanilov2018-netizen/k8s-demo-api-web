@@ -1,5 +1,8 @@
 pipeline {
   agent any
+  options {
+    timeout(time: 25, unit: 'MINUTES')
+  }
   environment {
     REGISTRY = 'rew6ks'
     TAG = "${env.BUILD_NUMBER}"
@@ -10,6 +13,36 @@ pipeline {
       steps {
         sh 'docker build -t $REGISTRY/demo-api:$TAG api'
         sh 'docker build -t $REGISTRY/demo-web:$TAG web'
+      }
+    }
+    stage('Test') {
+      steps {
+        // 1. модульные тесты api: сборка до стадии test падает, если упал хоть один тест
+        sh 'docker build --target test api'
+        // 2. манифесты Kubernetes собираются без ошибок
+        sh 'kustomize build k8s > /dev/null'
+        // 3. конфиг nginx синтаксически верен (host api подставляем заглушкой)
+        sh 'docker run --rm --add-host api:127.0.0.1 $REGISTRY/demo-web:$TAG nginx -t'
+      }
+    }
+    stage('Smoke') {
+      steps {
+        // запускаем собранный образ api и ждём, что он ответит на /healthz
+        sh '''
+          docker rm -f smoke-api >/dev/null 2>&1 || true
+          docker run -d --name smoke-api $REGISTRY/demo-api:$TAG
+          ok=0
+          for i in $(seq 1 15); do
+            if docker exec smoke-api wget -q -O- http://localhost:3000/healthz 2>/dev/null | grep -q ok; then
+              ok=1
+              break
+            fi
+            sleep 2
+          done
+          docker logs smoke-api --tail 20
+          docker rm -f smoke-api >/dev/null
+          [ "$ok" = 1 ]
+        '''
       }
     }
     stage('Push') {
