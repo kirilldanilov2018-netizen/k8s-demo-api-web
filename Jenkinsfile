@@ -68,7 +68,15 @@ pipeline {
   }
   post {
     failure {
-      sh 'ssh -o StrictHostKeyChecking=accept-new $VPS "kubectl rollout undo deploy/api -n demo; kubectl rollout undo deploy/web -n demo" || true'
+      sh '''
+        ssh -o StrictHostKeyChecking=accept-new $VPS "
+          kubectl get pods -n demo
+          kubectl get events -n demo --sort-by=.lastTimestamp | tail -15
+          kubectl logs -n demo -l app=api --tail=10 --prefix
+          kubectl rollout undo deploy/api -n demo
+          kubectl rollout undo deploy/web -n demo
+        " || true
+      '''
     }
   }
 }
